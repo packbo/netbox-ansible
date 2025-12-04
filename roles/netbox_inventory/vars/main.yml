@@ -1,0 +1,28 @@
+---
+# Default variables for NetBox inventory role
+netbox_default_device_role: "Server"
+netbox_default_site: "Main Office"
+netbox_default_tenant: "IT Department"
+netbox_default_platform: "Linux"
+
+# Interface mapping
+netbox_interfaces:
+  - name: "{{ ansible_default_ipv4.interface }}"
+    type: "other"
+    enabled: true
+    mac: "{{ ansible_default_ipv4.macaddress }}"
+
+# IP address configuration
+netbox_ip_addresses:
+  - address: "{{ ansible_default_ipv4.address }}/24"
+    interface_id: "{{ nb_device.device.interfaces[0].id }}"
+
+# Device type mapping
+device_type_mapping:
+  ubuntu: "Server"
+  centos: "Server"
+  redhat: "Server"
+  debian: "Server"
+  windows: "Server"
+  cisco: "Network Switch"
+  juniper: "Network Switch"

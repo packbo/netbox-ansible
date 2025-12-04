@@ -1,0 +1,48 @@
+# NetBox Ansible Configuration
+# Copy this file to netbox.yml and configure with your settings
+
+# NetBox Connection Settings
+netbox_url: "https://netbox.example.com"
+netbox_token: "your-api-token-here"
+netbox_ssl_verify: true
+
+# Default Settings
+default_site: "Main Office"
+default_tenant: "IT Department"
+default_device_role: "Server"
+default_platform: "Linux"
+
+# Inventory Settings
+inventory_refresh_interval: 3600  # seconds
+enable_dynamic_inventory: true
+
+# Network Settings
+default_ipv4_namespace: "IPv4"
+default_ipv6_namespace: "IPv6"
+auto_create_networks: true
+check_ip_availability: true
+
+# Security Settings
+enable_vulnerability_scanning: true
+vulnerability_scan_interval: 86400  # seconds
+security_compliance_check: true
+
+# Logging
+log_level: "INFO"
+log_file: "logs/netbox-ansible.log"
+enable_audit_log: true
+
+# Performance
+parallel_execution: true
+max_workers: 10
+timeout: 300
+
+# Custom Fields
+custom_fields_enabled: true
+custom_device_fields:
+  - name: "asset_tag"
+    type: "text"
+    required: false
+  - name: "warranty_expiry"
+    type: "date"
+    required: false

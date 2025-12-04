@@ -1,0 +1,20 @@
+# Example inventory file
+# This demonstrates how to structure your inventory for NetBox integration
+
+[webservers]
+web01.example.com ansible_host=192.168.1.10 site=Main role=WebServer
+web02.example.com ansible_host=192.168.1.11 site=Main role=WebServer
+
+[databases]
+db01.example.com ansible_host=192.168.1.20 site=Main role=Database
+db02.example.com ansible_host=192.168.1.21 site=Main role=Database
+
+[network_devices]
+switch01.example.com ansible_host=192.168.1.2 site=Main role=NetworkSwitch device_type=switch
+router01.example.com ansible_host=192.168.1.1 site=Main role=Router device_type=router
+
+[all:vars]
+ansible_user=ansible
+ansible_ssh_private_key_file=~/.ssh/ansible_key
+netbox_tenant=IT Department
+netbox_site=Main Office

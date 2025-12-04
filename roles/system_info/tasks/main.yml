@@ -1,0 +1,69 @@
+---
+- name: Gather comprehensive system information
+  setup:
+    gather_subset:
+      - all
+      - min
+
+- name: Get hardware information
+  command: dmidecode -t system
+  register: hardware_info
+  failed_when: false
+  become: true
+
+- name: Get installed packages (Debian/Ubuntu)
+  command: dpkg -l
+  register: installed_packages
+  failed_when: false
+  when: ansible_os_family == "Debian"
+
+- name: Get installed packages (RedHat/CentOS)
+  command: rpm -qa
+  register: installed_packages_rhel
+  failed_when: false
+  when: ansible_os_family == "RedHat"
+
+- name: Get running services
+  command: systemctl list-units --type=service --state=running
+  register: running_services
+  failed_when: false
+
+- name: Get network interface details
+  command: ip addr show
+  register: network_details
+  failed_when: false
+
+- name: Get disk usage information
+  command: df -h
+  register: disk_usage
+  failed_when: false
+
+- name: Get memory information
+  command: free -h
+  register: memory_info
+  failed_when: false
+
+- name: Get CPU information
+  command: cat /proc/cpuinfo
+  register: cpu_info
+  failed_when: false
+
+- name: Store system information in facts
+  set_fact:
+    system_hardware: "{{ hardware_info.stdout_lines if hardware_info.rc == 0 else [] }}"
+    system_packages: "{{ installed_packages.stdout_lines if ansible_os_family == 'Debian' else installed_packages_rhel.stdout_lines }}"
+    system_services: "{{ running_services.stdout_lines }}"
+    system_network: "{{ network_details.stdout_lines }}"
+    system_disk: "{{ disk_usage.stdout_lines }}"
+    system_memory: "{{ memory_info.stdout_lines }}"
+    system_cpu: "{{ cpu_info.stdout_lines }}"
+
+- name: Display system information summary
+  debug:
+    msg:
+      - "Hostname: {{ inventory_hostname }}"
+      - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+      - "Architecture: {{ ansible_architecture }}"
+      - "Memory: {{ ansible_memtotal_mb }}MB"
+      - "CPU Cores: {{ ansible_processor_cores }}"
+      - "Interfaces: {{ ansible_interfaces | join(', ') }}"

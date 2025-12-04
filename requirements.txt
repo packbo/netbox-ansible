@@ -1,0 +1,41 @@
+# Requirements for NetBox Ansible Integration
+
+# Core Ansible and NetBox
+ansible>=2.9.0
+pynetbox>=6.0.0
+netbox>=7.0.0
+requests>=2.25.0
+
+# System information gathering
+psutil>=5.8.0
+py-cpuinfo>=8.0.0
+
+# Network utilities
+netaddr>=0.8.0
+ipaddress>=1.0.23
+
+# Vulnerability scanning
+python-nmap>=0.7.1
+vulners>=2.1.0
+
+# Database support (for inventory)
+sqlite3
+pymysql>=1.0.0
+
+# Encryption and security
+cryptography>=3.4.0
+passlib>=1.7.0
+
+# YAML and configuration
+pyyaml>=5.4.0
+jinja2>=3.0.0
+
+# Logging and monitoring
+colorama>=0.4.4
+rich>=10.0.0
+
+# Development dependencies (optional)
+pytest>=6.0.0
+pytest-ansible>=2.0.0
+black>=21.0.0
+flake8>=3.9.0

@@ -1,0 +1,64 @@
+---
+- name: Check for available IP addresses in networks
+  netbox_ip_address:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    state: query
+  register: available_ips
+
+- name: Find next available IP in network
+  set_fact:
+    next_available_ip: "{{ item.address.split('/')[0] }}"
+  loop: "{{ available_ips.ip_addresses }}"
+  when: 
+    - item.status == "active"
+    - item.assigned_object_id is none
+  loop_control:
+    label: "{{ item.address }}"
+
+- name: Create new network in NetBox
+  netbox_ipam_network:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      name: "{{ network_name }}"
+      site: "{{ netbox_default_site }}"
+      address: "{{ network_cidr }}"
+      description: "{{ network_description | default('') }}"
+      status: "active"
+    state: present
+  when: network_name is defined and network_cidr is defined
+
+- name: Create VLAN in NetBox
+  netbox_vlan:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      name: "{{ vlan_name }}"
+      vid: "{{ vlan_id }}"
+      site: "{{ netbox_default_site }}"
+      description: "{{ vlan_description | default('') }}"
+      status: "active"
+    state: present
+  when: vlan_name is defined and vlan_id is defined
+
+- name: Update device custom fields
+  netbox_device:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      name: "{{ inventory_hostname }}"
+      custom_fields: "{{ device_custom_fields | default({}) }}"
+    state: present
+  when: device_custom_fields is defined
+
+- name: Create device bay relationships
+  netbox_device_bay:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      device: "{{ parent_device_id }}"
+      name: "{{ bay_name }}"
+      description: "{{ bay_description | default('') }}"
+    state: present
+  when: parent_device_id is defined and bay_name is defined

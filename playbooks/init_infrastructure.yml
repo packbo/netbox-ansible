@@ -1,0 +1,20 @@
+---
+- name: Initialize Complete Infrastructure to NetBox
+  hosts: all
+  gather_facts: true
+  vars_files:
+    - ../config/netbox.yml
+  roles:
+    - netbox_inventory
+    - system_info
+    - netbox_management
+  tasks:
+    - name: Display initialization summary
+      debug:
+        msg: "Infrastructure initialization completed for {{ inventory_hostname }}"
+
+    - name: Generate inventory report
+      template:
+        src: reports/initialization_report.j2
+        dest: "reports/{{ inventory_hostname }}_init_{{ ansible_date_time.date }}.txt"
+      delegate_to: localhost

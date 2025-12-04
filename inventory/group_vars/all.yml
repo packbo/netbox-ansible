@@ -1,0 +1,26 @@
+---
+# Group variables for all hosts
+netbox_enabled: true
+netbox_sync_interval: 3600
+collect_system_info: true
+enable_vulnerability_scan: false
+
+# Default NetBox settings
+netbox_default_site: "Main Office"
+netbox_default_tenant: "IT Department"
+netbox_default_device_role: "Server"
+netbox_default_platform: "Linux"
+
+# System info collection
+system_info:
+  collect_hardware: true
+  collect_software: true
+  collect_network: true
+  collect_services: true
+
+# Network settings
+network_interfaces:
+  - name: "eth0"
+    type: "physical"
+  - name: "eth1"
+    type: "physical"

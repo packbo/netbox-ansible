@@ -1,0 +1,45 @@
+---
+- name: Create or update device in NetBox
+  netbox_device:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      name: "{{ inventory_hostname }}"
+      device_role: "{{ netbox_default_device_role | default('Server') }}"
+      site: "{{ netbox_default_site | default('Main Office') }}"
+      device_type: "{{ device_type | default('Server') }}"
+      platform: "{{ ansible_distribution | default('Unknown') }}"
+      status: "active"
+      serial: "{{ ansible_product_serial | default('') }}"
+      asset_tag: "{{ asset_tag | default('') }}"
+    state: present
+  register: nb_device
+
+- name: Create network interfaces in NetBox
+  netbox_interface:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      device: "{{ nb_device.device.id }}"
+      name: "{{ item.name }}"
+      type: "{{ item.type | default('other') }}"
+      enabled: "{{ item.enabled | default(true) }}"
+      mac_address: "{{ item.mac | default('') }}"
+    state: present
+  loop: "{{ ansible_interfaces }}"
+  when: ansible_interfaces is defined
+  vars:
+    ansible_interfaces: "{{ netbox_interfaces | default([]) }}"
+
+- name: Assign IP addresses to interfaces
+  netbox_ip_address:
+    netbox_url: "{{ netbox_url }}"
+    netbox_token: "{{ netbox_token }}"
+    data:
+      address: "{{ item.address }}"
+      assigned_object_id: "{{ item.interface_id }}"
+      assigned_object_type: "dcim.interface"
+      vrf: "{{ item.vrf | default(omit) }}"
+    state: present
+  loop: "{{ netbox_ip_addresses }}"
+  when: netbox_ip_addresses is defined

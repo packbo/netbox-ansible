@@ -1,0 +1,46 @@
+---
+- name: Add New Host to NetBox
+  hosts: localhost
+  gather_facts: false
+  vars:
+    hostname: "{{ host_name | default('new-server') }}"
+    ip_address: "{{ host_ip | default('') }}"
+    device_role: "{{ host_role | default('Server') }}"
+    site: "{{ host_site | default('Main Office') }}"
+  vars_files:
+    - ../config/netbox.yml
+  tasks:
+    - name: Create device in NetBox
+      netbox_device:
+        netbox_url: "{{ netbox_url }}"
+        netbox_token: "{{ netbox_token }}"
+        data:
+          name: "{{ hostname }}"
+          device_role: "{{ device_role }}"
+          site: "{{ site }}"
+          device_type: "Server"
+          status: "active"
+        state: present
+      register: nb_device
+
+    - name: Assign IP address if provided
+      netbox_ip_address:
+        netbox_url: "{{ netbox_url }}"
+        netbox_token: "{{ netbox_token }}"
+        data:
+          address: "{{ ip_address }}/24"
+          assigned_object_id: "{{ nb_device.device.id }}"
+          assigned_object_type: "dcim.interface"
+        state: present
+      when: ip_address != ""
+
+    - name: Add to Ansible inventory
+      lineinfile:
+        path: ../inventory/hosts
+        line: "{{ hostname }} ansible_host={{ ip_address }} site={{ site }} role={{ device_role }}"
+        create: yes
+      when: ip_address != ""
+
+    - name: Display success message
+      debug:
+        msg: "Host {{ hostname }} successfully added to NetBox and inventory"
